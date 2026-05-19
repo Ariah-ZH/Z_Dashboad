@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Zirdok Holdings</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#F3F4F6;font-family:system-ui,-apple-system,sans-serif}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#F3F4F6}::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:3px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef } = React;
+
+const HOLDINGS = {
+  batia: { id:"batia", nombre:"Grupo Batia", color:"#0F4C81", accent:"#2E86C1", descripcion:"Limpieza · Mantenimiento · Seguridad",
+    empresas:[{id:"batia-limpieza",nombre:"Limpieza",icono:"🧹"},{id:"batia-mant",nombre:"Mantenimiento",icono:"🔧"},{id:"batia-seg",nombre:"Seguridad",icono:"🛡️"},{id:"batia-usa",nombre:"Batia USA",icono:"🇺🇸"}]},
+  servicia:{ id:"servicia", nombre:"Servicia", color:"#145A32", accent:"#1E8449", descripcion:"Outsourcing inteligente con IA",
+    empresas:[{id:"servicia-mx",nombre:"Servicia MX",icono:"🇲🇽"},{id:"servicia-usa",nombre:"Servicia USA",icono:"🇺🇸"},{id:"reclutai",nombre:"ReclutAI",icono:"🤖"}]},
+  altavia:{ id:"altavia", nombre:"Altavia", color:"#512E5F", accent:"#7D3C98", descripcion:"Comercialización · Distribución",
+    empresas:[{id:"sumco",nombre:"Sumco",icono:"📦"},{id:"mexiusa",nombre:"Mexiusa",icono:"🔄"}]},
+};
+
+const CATEGORIAS = ["Ventas","Finanzas","Legal","Operaciones","RRHH","Tecnología","Presidencia"];
+const PRIORIDADES = { alta:{label:"Alta",color:"#B91C1C",bg:"#FEE2E2"}, media:{label:"Media",color:"#B45309",bg:"#FEF3C7"}, baja:{label:"Baja",color:"#065F46",bg:"#D1FAE5"} };
+const ESTADOS = { pendiente:{label:"Pendiente",color:"#6B7280",dot:"#9CA3AF"}, progreso:{label:"En progreso",color:"#1D4ED8",dot:"#3B82F6"}, bloqueado:{label:"Bloqueado",color:"#B91C1C",dot:"#EF4444"}, completado:{label:"Completado",color:"#065F46",dot:"#10B981"} };
+const ROLES_SUGERIDOS = ["Director General","Directora General","CFO","Legal","Operaciones","Ventas","Tecnología","RRHH","Secretaría Corporativa","Presidencia"];
+
+const RESPONSABLES_INICIALES = [
+  {id:"r1",nombre:"Ismael Espino",rol:"Secretaría Corporativa",holding:"batia",activo:true},
+  {id:"r2",nombre:"Dulce Cole",rol:"Directora General",holding:"altavia",activo:true},
+  {id:"r3",nombre:"Elsi Taboada",rol:"Directora General",holding:"servicia",activo:true},
+  {id:"r4",nombre:"Roberto Vargas",rol:"Legal",holding:"",activo:true},
+  {id:"r5",nombre:"Débora Sacal",rol:"CFO",holding:"",activo:true},
+  {id:"r6",nombre:"Hugo Márquez",rol:"Tecnología",holding:"servicia",activo:true},
+  {id:"r7",nombre:"Ricardo Beristain",rol:"Director General",holding:"altavia",activo:true},
+  {id:"r8",nombre:"Montserrat Rivera",rol:"Directora General",holding:"altavia",activo:true},
+];
+
+const DATOS_INICIALES = [
+  {id:1,holding:"batia",empresa:"batia-usa",titulo:"Propuesta TelevisaUnivision Miami",categoria:"Ventas",prioridad:"alta",estado:"progreso",responsable:"Dulce Cole",fecha:"2026-05-25",notas:"Revisar RFP actualizado y ajustar pricing"},
+  {id:2,holding:"batia",empresa:"batia-limpieza",titulo:"Renovación contrato Torres Reforma",categoria:"Legal",prioridad:"alta",estado:"pendiente",responsable:"Roberto Vargas",fecha:"2026-05-20",notas:""},
+  {id:3,holding:"batia",empresa:"batia-mant",titulo:"Cuadrilla Q2 Polanco",categoria:"Operaciones",prioridad:"media",estado:"progreso",responsable:"Ismael Espino",fecha:"2026-06-01",notas:"Confirmar headcount"},
+  {id:4,holding:"batia",empresa:"batia-seg",titulo:"Certificación STPS guardias",categoria:"RRHH",prioridad:"media",estado:"pendiente",responsable:"",fecha:"2026-06-15",notas:""},
+  {id:5,holding:"batia",empresa:"batia-usa",titulo:"Apertura cuenta bancaria USA",categoria:"Finanzas",prioridad:"alta",estado:"bloqueado",responsable:"Débora Sacal",fecha:"2026-05-22",notas:"Pendiente EIN verification"},
+  {id:6,holding:"servicia",empresa:"servicia-mx",titulo:"Pitch materialidad fiscal 3 prospectos",categoria:"Ventas",prioridad:"alta",estado:"progreso",responsable:"Elsi Taboada",fecha:"2026-05-28",notas:"Preparar deck SAT / Art. 69-B"},
+  {id:7,holding:"servicia",empresa:"reclutai",titulo:"Integración ATS con plataforma",categoria:"Tecnología",prioridad:"alta",estado:"progreso",responsable:"Hugo Márquez",fecha:"2026-06-01",notas:"API Workable pendiente"},
+  {id:8,holding:"servicia",empresa:"servicia-usa",titulo:"Estructura legal LLC California",categoria:"Legal",prioridad:"alta",estado:"pendiente",responsable:"Roberto Vargas",fecha:"2026-05-30",notas:""},
+  {id:9,holding:"servicia",empresa:"servicia-mx",titulo:"Cierre contable abril",categoria:"Finanzas",prioridad:"media",estado:"completado",responsable:"Débora Sacal",fecha:"2026-05-10",notas:""},
+  {id:10,holding:"servicia",empresa:"servicia-mx",titulo:"Manual operativo Servicia 2.0",categoria:"Operaciones",prioridad:"baja",estado:"pendiente",responsable:"",fecha:"2026-06-30",notas:""},
+  {id:11,holding:"altavia",empresa:"sumco",titulo:"Negociación proveedor Guadalajara",categoria:"Ventas",prioridad:"alta",estado:"progreso",responsable:"Ricardo Beristain",fecha:"2026-05-23",notas:"Revisar margen mínimo aceptable"},
+  {id:12,holding:"altavia",empresa:"mexiusa",titulo:"Licencia importación Clase C",categoria:"Legal",prioridad:"alta",estado:"bloqueado",responsable:"Roberto Vargas",fecha:"2026-05-19",notas:"COFEPRIS pendiente respuesta"},
+  {id:13,holding:"altavia",empresa:"sumco",titulo:"Reporte Q1 Altavia a holding",categoria:"Finanzas",prioridad:"media",estado:"completado",responsable:"Dulce Cole",fecha:"2026-05-15",notas:""},
+  {id:14,holding:"altavia",empresa:"mexiusa",titulo:"Onboarding 2 distribuidores nuevos",categoria:"Operaciones",prioridad:"media",estado:"pendiente",responsable:"Montserrat Rivera",fecha:"2026-06-05",notas:""},
+];
+
+const fmtFecha = f => { if(!f) return "—"; const[,m,d]=f.split("-"); return `${d} ${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][parseInt(m,10)-1]}`; };
+const isVencido = (f,e) => !!(f && e!=="completado" && f < new Date().toISOString().split("T")[0]);
+const iniciales = n => n.split(" ").slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const scoreColor = s => s>=75?"#065F46":s>=50?"#B45309":"#B91C1C";
+const scoreBg    = s => s>=75?"#D1FAE5":s>=50?"#FEF3C7":"#FEE2E2";
+const scoreBar   = s => s>=75?"#10B981":s>=50?"#F59E0B":"#EF4444";
+
+const calcCumplimiento = ps => {
+  const total=ps.length;
+  if(!total) return{score:100,total:0,completados:0,progreso:0,pendientes:0,bloqueados:0,vencidos:0,altaPrioridad:0};
+  const completados=ps.filter(p=>p.estado==="completado").length;
+  const progresoN=ps.filter(p=>p.estado==="progreso").length;
+  const pendientesN=ps.filter(p=>p.estado==="pendiente").length;
+  const bloqueados=ps.filter(p=>p.estado==="bloqueado").length;
+  const vencidos=ps.filter(p=>isVencido(p.fecha,p.estado)).length;
+  const altaPrioridad=ps.filter(p=>p.estado!=="completado"&&p.prioridad==="alta").length;
+  const base=Math.round((completados/total)*100);
+  const pen=Math.min(40,bloqueados*10+vencidos*8);
+  const score=Math.max(0,Math.min(100,base-pen+(progresoN>0?5:0)));
+  return{score,total,completados,progreso:progresoN,pendientes:pendientesN,bloqueados,vencidos,altaPrioridad};
+};
+
+// ── Modal ──
+function Modal({open,onClose,children}){
+  if(!open) return null;
+  return(
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:999,display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,0.5)"}}/>
+      <div onClick={e=>e.stopPropagation()} style={{position:"relative",zIndex:1,background:"#fff",borderRadius:16,padding:28,width:"92%",maxWidth:560,maxHeight:"90vh",overflowY:"auto",boxShadow:"0 24px 64px rgba(0,0,0,0.25)"}}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ── Form Pendiente ──
+function FormPendiente({inicial,responsables,onSave,onCancel}){
+  const base={holding:"batia",empresa:HOLDINGS.batia.empresas[0].id,titulo:"",categoria:"Operaciones",prioridad:"media",estado:"pendiente",responsable:"",fecha:"",notas:""};
+  const [form,setForm]=useState({...base,...(inicial||{})});
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const changeHolding=v=>setForm(f=>({...f,holding:v,empresa:HOLDINGS[v].empresas[0].id}));
+  const ipt={width:"100%",border:"1.5px solid #D1D5DB",borderRadius:8,padding:"7px 10px",fontSize:13,fontFamily:"inherit",outline:"none",boxSizing:"border-box",background:"#F9FAFB"};
+  const lbl={fontSize:11,fontWeight:700,color:"#6B7280",textTransform:"uppercase",letterSpacing:.8,display:"block",marginBottom:3};
+  return(
+    <div>
+      <div style={{fontWeight:800,fontSize:17,marginBottom:18,color:"#111"}}>{inicial?.id?"Editar pendiente":"Nuevo pendiente"}</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+        <div><label style={lbl}>Holding</label>
+          <select style={ipt} value={form.holding} onChange={e=>changeHolding(e.target.value)}>
+            {Object.values(HOLDINGS).map(h=><option key={h.id} value={h.id}>{h.nombre}</option>)}
+          </select></div>
+        <div><label style={lbl}>Empresa</label>
+          <select style={ipt} value={form.empresa} onChange={e=>set("empresa",e.target.value)}>
+            {HOLDINGS[form.holding].empresas.map(e=><option key={e.id} value={e.id}>{e.icono} {e.nombre}</option>)}
+          </select></div>
+      </div>
+      <div style={{marginBottom:10}}><label style={lbl}>Pendiente *</label>
+        <input style={ipt} value={form.titulo} onChange={e=>set("titulo",e.target.value)} placeholder="Descripción del pendiente..."/></div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:10}}>
+        <div><label style={lbl}>Categoría</label>
+          <select style={ipt} value={form.categoria} onChange={e=>set("categoria",e.target.value)}>
+            {CATEGORIAS.map(c=><option key={c}>{c}</option>)}
+          </select></div>
+        <div><label style={lbl}>Prioridad</label>
+          <select style={ipt} value={form.prioridad} onChange={e=>set("prioridad",e.target.value)}>
+            {Object.entries(PRIORIDADES).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}
+          </select></div>
+        <div><label style={lbl}>Estado</label>
+          <select style={ipt} value={form.estado} onChange={e=>set("estado",e.target.value)}>
+            {Object.entries(ESTADOS).map(([k,v])=><option key={k} value={k}>{v.label}</option>)}
+          </select></div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+        <div><label style={lbl}>Responsable</label>
+          <select style={ipt} value={form.responsable} onChange={e=>set("responsable",e.target.value)}>
+            <option value="">— Sin asignar —</option>
+            {responsables.filter(r=>r.activo).map(r=><option key={r.id} value={r.nombre}>{r.nombre}</option>)}
+          </select></div>
+        <div><label style={lbl}>Fecha límite</label>
+          <input style={ipt} type="date" value={form.fecha} onChange={e=>set("fecha",e.target.value)}/></div>
+      </div>
+      <div style={{marginBottom:18}}><label style={lbl}>Notas</label>
+        <textarea style={{...ipt,minHeight:60,resize:"vertical"}} value={form.notas} onChange={e=>set("notas",e.target.value)} placeholder="Contexto adicional..."/></div>
+      <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+        <button onClick={onCancel} style={{padding:"8px 16px",borderRadius:8,border:"1.5px solid #D1D5DB",background:"#fff",cursor:"pointer",fontSize:13}}>Cancelar</button>
+        <button onClick={()=>{if(form.titulo.trim())onSave(form);}} style={{padding:"8px 20px",borderRadius:8,border:"none",background:"#111",color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700}}>Guardar</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Form Responsable ──
+function FormResponsable({inicial,onSave,onCancel}){
+  const [form,setForm]=useState({nombre:"",rol:"",holding:"",activo:true,...(inicial||{})});
+  const set=(k,v)=>setForm(f=>({...f,[k]:v}));
+  const ipt={width:"100%",border:"1.5px solid #D1D5DB",borderRadius:8,padding:"7px 10px",fontSize:13,fontFamily:"inherit",outline:"none",boxSizing:"border-box",background:"#F9FAFB"};
+  const lbl={fontSize:11,fontWeight:700,color:"#6B7280",textTransform:"uppercase",letterSpacing:.8,display:"block",marginBottom:3};
+  return(
+    <div>
+      <div style={{fontWeight:800,fontSize:17,marginBottom:18,color:"#111"}}>{inicial?.id?"Editar responsable":"Nuevo responsable"}</div>
+      <div style={{marginBottom:10}}><label style={lbl}>Nombre completo *</label>
+        <input style={ipt} value={form.nombre} onChange={e=>set("nombre",e.target.value)} placeholder="Nombre y apellido..."/></div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+        <div><label style={lbl}>Rol / Puesto</label>
+          <input style={ipt} list="roles-list" value={form.rol} onChange={e=>set("rol",e.target.value)} placeholder="Ej. Director General..."/>
+          <datalist id="roles-list">{ROLES_SUGERIDOS.map(r=><option key={r} value={r}/>)}</datalist></div>
+        <div><label style={lbl}>Holding principal</label>
+          <select style={ipt} value={form.holding} onChange={e=>set("holding",e.target.value)}>
+            <option value="">— Transversal —</option>
+            {Object.values(HOLDINGS).map(h=><option key={h.id} value={h.id}>{h.nombre}</option>)}
+          </select></div>
+      </div>
+      <div style={{marginBottom:18,display:"flex",alignItems:"center",gap:10}}>
+        <input type="checkbox" id="activo" checked={form.activo} onChange={e=>set("activo",e.target.checked)} style={{width:16,height:16,cursor:"pointer"}}/>
+        <label htmlFor="activo" style={{fontSize:13,color:"#374151",cursor:"pointer"}}>Responsable activo</label>
+      </div>
+      <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+        <button onClick={onCancel} style={{padding:"8px 16px",borderRadius:8,border:"1.5px solid #D1D5DB",background:"#fff",cursor:"pointer",fontSize:13}}>Cancelar</button>
+        <button onClick={()=>{if(form.nombre.trim())onSave(form);}} style={{padding:"8px 20px",borderRadius:8,border:"none",background:"#111",color:"#fff",cursor:"pointer",fontSize:13,fontWeight:700}}>Guardar</button>
+      </div>
+    </div>
+  );
+}
+
+// ── Tarjeta ──
+function Tarjeta({p,onEdit,onDelete,onToggle}){
+  const h=HOLDINGS[p.holding]; const pri=PRIORIDADES[p.prioridad]; const est=ESTADOS[p.estado];
+  const esVencido=isVencido(p.fecha,p.estado); const done=p.estado==="completado";
+  return(
+    <div style={{background:done?"#F9FAFB":"#fff",border:"1.5px solid",borderColor:p.estado==="bloqueado"?"#FECACA":"#E5E7EB",borderLeft:`4px solid ${p.estado==="bloqueado"?"#EF4444":h.color}`,borderRadius:10,padding:"11px 13px",opacity:done?0.65:1}}>
+      <div style={{display:"flex",gap:9,alignItems:"flex-start"}}>
+        <button onClick={()=>onToggle(p)} style={{width:20,height:20,borderRadius:5,border:`2px solid ${done?"#10B981":"#D1D5DB"}`,background:done?"#10B981":"transparent",cursor:"pointer",flexShrink:0,marginTop:2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:"#fff"}}>
+          {done?"✓":""}
+        </button>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:6,marginBottom:4}}>
+            <span style={{fontSize:14,fontWeight:600,color:done?"#9CA3AF":"#111",textDecoration:done?"line-through":"none"}}>{p.titulo}</span>
+            {esVencido&&<span style={{fontSize:10,background:"#FEE2E2",color:"#B91C1C",borderRadius:4,padding:"1px 6px",fontWeight:700}}>VENCIDO</span>}
+          </div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:7,alignItems:"center"}}>
+            <span style={{fontSize:11,background:pri.bg,color:pri.color,borderRadius:4,padding:"2px 7px",fontWeight:700}}>{pri.label}</span>
+            <span style={{fontSize:11,color:"#6B7280"}}>{p.categoria}</span>
+            <span style={{fontSize:11,color:"#6B7280"}}>· {HOLDINGS[p.holding]?.nombre}</span>
+            {p.fecha&&<span style={{fontSize:11,color:esVencido?"#B91C1C":"#6B7280"}}>· 📅 {fmtFecha(p.fecha)}</span>}
+            <span style={{display:"flex",alignItems:"center",gap:3}}>
+              <span style={{width:6,height:6,borderRadius:"50%",background:est.dot,display:"inline-block"}}/>
+              <span style={{fontSize:11,color:est.color}}>{est.label}</span>
+            </span>
+          </div>
+          {p.notas&&<div style={{fontSize:12,color:"#6B7280",marginTop:4,fontStyle:"italic"}}>{p.notas}</div>}
+        </div>
+        <div style={{display:"flex",gap:2,flexShrink:0}}>
+          <button onClick={()=>onEdit(p)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:"2px 4px"}}>✏️</button>
+          <button onClick={()=>onDelete(p.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:"2px 4px"}}>🗑️</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Tarjeta Responsable ──
+function TarjetaResponsable({r,stats,onClick,onEdit,onDelete}){
+  const{score,total,completados,bloqueados,vencidos,altaPrioridad}=stats;
+  const h=r.holding?HOLDINGS[r.holding]:null;
+  return(
+    <div onClick={onClick} onMouseEnter={e=>e.currentTarget.style.boxShadow="0 4px 20px rgba(0,0,0,0.1)"} onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}
+      style={{background:"#fff",border:"1.5px solid #E5E7EB",borderRadius:12,padding:"16px 18px",cursor:"pointer"}}>
+      <div style={{display:"flex",alignItems:"flex-start",gap:12}}>
+        <div style={{width:42,height:42,borderRadius:12,background:h?h.color:"#374151",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:14,flexShrink:0}}>
+          {iniciales(r.nombre)}
+        </div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+            <span style={{fontWeight:700,fontSize:15,color:"#111"}}>{r.nombre}</span>
+            {!r.activo&&<span style={{fontSize:10,background:"#F3F4F6",color:"#6B7280",borderRadius:4,padding:"1px 6px"}}>Inactivo</span>}
+          </div>
+          <div style={{fontSize:12,color:"#6B7280",marginTop:2}}>{r.rol}{h?` · ${h.nombre}`:r.holding===""?" · Transversal":""}</div>
+        </div>
+        <div style={{textAlign:"center",flexShrink:0}}>
+          <div style={{fontSize:22,fontWeight:800,color:scoreColor(score),background:scoreBg(score),borderRadius:10,padding:"4px 10px",lineHeight:1.2}}>{score}%</div>
+          <div style={{fontSize:10,color:"#9CA3AF",marginTop:3}}>cumplimiento</div>
+        </div>
+      </div>
+      {total>0&&(
+        <div style={{marginTop:12}}>
+          <div style={{display:"flex",background:"#F3F4F6",borderRadius:8,height:8,overflow:"hidden"}}>
+            <div style={{width:`${Math.round(completados/total*100)}%`,background:"#10B981"}}/>
+            <div style={{width:`${Math.round(stats.progreso/total*100)}%`,background:"#3B82F6"}}/>
+            <div style={{width:`${Math.round(bloqueados/total*100)}%`,background:"#EF4444"}}/>
+          </div>
+          <div style={{display:"flex",gap:12,marginTop:6,flexWrap:"wrap"}}>
+            {[[completados,"Completados","#10B981"],[stats.progreso,"En progreso","#3B82F6"],[stats.pendientes,"Pendientes","#9CA3AF"],[bloqueados,"Bloqueados","#EF4444"]].map(([v,l,c])=>v>0&&<span key={l} style={{fontSize:11,color:c}}>● {v} {l}</span>)}
+            {vencidos>0&&<span style={{fontSize:11,color:"#B91C1C",fontWeight:700}}>⚠ {vencidos} vencido{vencidos>1?"s":""}</span>}
+            {altaPrioridad>0&&<span style={{fontSize:11,color:"#D97706"}}>🔴 {altaPrioridad} alta prioridad</span>}
+          </div>
+        </div>
+      )}
+      {total===0&&<div style={{fontSize:12,color:"#9CA3AF",marginTop:10}}>Sin pendientes asignados</div>}
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}}>
+        <span style={{fontSize:12,color:"#6B7280"}}>{total} pendiente{total!==1?"s":""} totales</span>
+        <div style={{display:"flex",gap:4}} onClick={e=>e.stopPropagation()}>
+          <button onClick={()=>onEdit(r)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:"2px 5px",color:"#9CA3AF"}}>✏️</button>
+          <button onClick={()=>onDelete(r.id)} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,padding:"2px 5px",color:"#9CA3AF"}}>🗑️</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Detalle Responsable ──
+function DetalleResponsable({r,pendientes,onTogglePendiente,onEditPendiente,onDeletePendiente,onBack}){
+  const ps=pendientes.filter(p=>p.responsable===r.nombre);
+  const stats=calcCumplimiento(ps);
+  const h=r.holding?HOLDINGS[r.holding]:null;
+  const [filtroEstado,setFiltroEstado]=useState("todos");
+  const lista=ps.filter(p=>filtroEstado==="todos"||p.estado===filtroEstado);
+  const Chip=({v,actual,label})=>(<button onClick={()=>setFiltroEstado(v)} style={{padding:"4px 10px",borderRadius:20,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:actual===v?"#111":"#F3F4F6",color:actual===v?"#fff":"#6B7280"}}>{label}</button>);
+  return(
+    <div>
+      <button onClick={onBack} style={{background:"none",border:"none",cursor:"pointer",fontSize:13,color:"#6B7280",marginBottom:16,display:"flex",alignItems:"center",gap:6}}>← Volver a responsables</button>
+      <div style={{background:"linear-gradient(135deg,#0F2027 0%,#1C3A5E 100%)",borderRadius:14,padding:"22px 26px",marginBottom:20,color:"#fff",display:"flex",gap:18,alignItems:"center",flexWrap:"wrap"}}>
+        <div style={{width:56,height:56,borderRadius:14,background:h?h.color:"#374151",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:800,fontSize:20,flexShrink:0}}>{iniciales(r.nombre)}</div>
+        <div style={{flex:1}}><div style={{fontSize:22,fontWeight:800}}>{r.nombre}</div><div style={{fontSize:13,opacity:.75,marginTop:2}}>{r.rol}{h?` · ${h.nombre}`:" · Transversal"}</div></div>
+        <div style={{textAlign:"center"}}>
+          <div style={{fontSize:42,fontWeight:800,color:scoreColor(stats.score)==="#065F46"?"#6EE7B7":scoreColor(stats.score)==="#B45309"?"#FCD34D":"#FCA5A5",lineHeight:1}}>{stats.score}%</div>
+          <div style={{fontSize:11,opacity:.65,marginTop:4}}>Índice de cumplimiento</div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(100px,1fr))",gap:10,marginBottom:20}}>
+        {[["Total",stats.total,"#111","#F9FAFB"],["Completados",stats.completados,"#065F46","#D1FAE5"],["En progreso",stats.progreso,"#1D4ED8","#EFF6FF"],["Pendientes",stats.pendientes,"#6B7280","#F3F4F6"],["Bloqueados",stats.bloqueados,"#B91C1C","#FEE2E2"],["Vencidos",stats.vencidos,"#B91C1C","#FEF9C3"]].map(([l,v,c,bg])=>(
+          <div key={l} style={{background:bg,borderRadius:10,padding:"12px 14px",textAlign:"center"}}>
+            <div style={{fontSize:26,fontWeight:800,color:c,lineHeight:1}}>{v}</div>
+            <div style={{fontSize:11,color:c,opacity:.75,marginTop:4}}>{l}</div>
+          </div>
+        ))}
+      </div>
+      {stats.total>0&&(
+        <div style={{background:"#fff",borderRadius:12,padding:"14px 16px",marginBottom:16}}>
+          <div style={{fontSize:12,fontWeight:700,color:"#374151",marginBottom:8}}>Distribución de estados</div>
+          <div style={{display:"flex",background:"#F3F4F6",borderRadius:8,height:12,overflow:"hidden"}}>
+            <div style={{width:`${Math.round(stats.completados/stats.total*100)}%`,background:"#10B981"}}/>
+            <div style={{width:`${Math.round(stats.progreso/stats.total*100)}%`,background:"#3B82F6"}}/>
+            <div style={{width:`${Math.round(stats.pendientes/stats.total*100)}%`,background:"#D1D5DB"}}/>
+            <div style={{width:`${Math.round(stats.bloqueados/stats.total*100)}%`,background:"#EF4444"}}/>
+          </div>
+        </div>
+      )}
+      <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:12}}>
+        <Chip v="todos" actual={filtroEstado} label="Todos"/>
+        {Object.entries(ESTADOS).map(([k,v])=><Chip key={k} v={k} actual={filtroEstado} label={v.label}/>)}
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {lista.length===0?<div style={{textAlign:"center",padding:"36px 0",color:"#9CA3AF",fontSize:14}}>Sin pendientes en este filtro</div>
+          :lista.map(p=><Tarjeta key={p.id} p={p} onEdit={onEditPendiente} onDelete={onDeletePendiente} onToggle={onTogglePendiente}/>)}
+      </div>
+    </div>
+  );
+}
+
+// ── Módulo Responsables ──
+function ModuloResponsables({responsables,pendientes,onAddResp,onEditResp,onDeleteResp,onEditPendiente,onDeletePendiente,onTogglePendiente}){
+  const [detalle,setDetalle]=useState(null);
+  const [filtroActivo,setFiltroActivo]=useState("activos");
+  const [filtroHolding,setFiltroHolding]=useState("todos");
+  const [orden,setOrden]=useState("score_asc");
+  if(detalle){
+    const r=responsables.find(x=>x.id===detalle);
+    if(!r){setDetalle(null);return null;}
+    return <DetalleResponsable r={r} pendientes={pendientes} onBack={()=>setDetalle(null)} onTogglePendiente={onTogglePendiente} onEditPendiente={onEditPendiente} onDeletePendiente={onDeletePendiente}/>;
+  }
+  const statsMap={};
+  responsables.forEach(r=>{statsMap[r.id]=calcCumplimiento(pendientes.filter(p=>p.responsable===r.nombre));});
+  let lista=responsables.filter(r=>{
+    if(filtroActivo==="activos"&&!r.activo) return false;
+    if(filtroActivo==="inactivos"&&r.activo) return false;
+    if(filtroHolding!=="todos"&&r.holding!==filtroHolding) return false;
+    return true;
+  });
+  lista=[...lista].sort((a,b)=>{
+    if(orden==="score_asc") return statsMap[a.id].score-statsMap[b.id].score;
+    if(orden==="score_desc") return statsMap[b.id].score-statsMap[a.id].score;
+    if(orden==="nombre") return a.nombre.localeCompare(b.nombre);
+    if(orden==="pendientes") return statsMap[b.id].total-statsMap[a.id].total;
+    return 0;
+  });
+  const promedio=responsables.length>0?Math.round(Object.values(statsMap).reduce((s,x)=>s+x.score,0)/responsables.length):0;
+  const Chip=({v,actual,set:setV,label})=>(<button onClick={()=>setV(v)} style={{padding:"4px 10px",borderRadius:20,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:actual===v?"#111":"#F3F4F6",color:actual===v?"#fff":"#6B7280"}}>{label}</button>);
+  return(
+    <div>
+      <div style={{background:"linear-gradient(135deg,#1C1C2E 0%,#2D1B5E 100%)",borderRadius:14,padding:"20px 24px",marginBottom:20,color:"#fff"}}>
+        <div style={{fontSize:11,letterSpacing:2,textTransform:"uppercase",opacity:.5,marginBottom:10}}>Módulo de Responsables — Cumplimiento</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(100px,1fr))",gap:16,marginBottom:16}}>
+          {[["Responsables",responsables.filter(r=>r.activo).length,"#fff"],["Promedio cumplimiento",`${promedio}%`,promedio>=75?"#6EE7B7":promedio>=50?"#FCD34D":"#FCA5A5"],["Con bloqueados",responsables.filter(r=>statsMap[r.id]?.bloqueados>0).length,"#FCA5A5"],["Con vencidos",responsables.filter(r=>statsMap[r.id]?.vencidos>0).length,"#FCD34D"],["Sin asignaciones",responsables.filter(r=>statsMap[r.id]?.total===0&&r.activo).length,"#D1D5DB"]].map(([l,v,c])=>(
+            <div key={l} style={{textAlign:"center"}}><div style={{fontSize:26,fontWeight:800,color:c,lineHeight:1}}>{v}</div><div style={{fontSize:10,opacity:.65,marginTop:4}}>{l}</div></div>
+          ))}
+        </div>
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,opacity:.6,marginBottom:5}}><span>Cumplimiento promedio del equipo</span><span>{promedio}%</span></div>
+          <div style={{background:"rgba(255,255,255,0.15)",borderRadius:8,height:7}}>
+            <div style={{width:`${promedio}%`,background:scoreBar(promedio),borderRadius:8,height:"100%"}}/>
+          </div>
+        </div>
+      </div>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14,alignItems:"center"}}>
+        <Chip v="activos" actual={filtroActivo} set={setFiltroActivo} label="Activos"/>
+        <Chip v="todos" actual={filtroActivo} set={setFiltroActivo} label="Todos"/>
+        <Chip v="inactivos" actual={filtroActivo} set={setFiltroActivo} label="Inactivos"/>
+        <div style={{width:1,height:20,background:"#E5E7EB",margin:"0 4px"}}/>
+        <Chip v="todos" actual={filtroHolding} set={setFiltroHolding} label="Todos los holdings"/>
+        {Object.values(HOLDINGS).map(h=><Chip key={h.id} v={h.id} actual={filtroHolding} set={setFiltroHolding} label={h.nombre}/>)}
+        <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6}}>
+          <span style={{fontSize:12,color:"#6B7280"}}>Ordenar:</span>
+          <select value={orden} onChange={e=>setOrden(e.target.value)} style={{fontSize:12,border:"1.5px solid #E5E7EB",borderRadius:8,padding:"4px 8px",outline:"none",background:"#F9FAFB"}}>
+            <option value="score_asc">Menor cumplimiento</option>
+            <option value="score_desc">Mayor cumplimiento</option>
+            <option value="nombre">Nombre A-Z</option>
+            <option value="pendientes">Más pendientes</option>
+          </select>
+        </div>
+        <button onClick={onAddResp} style={{padding:"6px 14px",borderRadius:8,border:"none",background:"#111",color:"#fff",cursor:"pointer",fontSize:12,fontWeight:700}}>+ Agregar</button>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(300px,1fr))",gap:12}}>
+        {lista.map(r=><TarjetaResponsable key={r.id} r={r} stats={statsMap[r.id]} onClick={()=>setDetalle(r.id)} onEdit={()=>onEditResp(r)} onDelete={()=>onDeleteResp(r.id)}/>)}
+        {lista.length===0&&<div style={{gridColumn:"1/-1",textAlign:"center",padding:"48px 0",color:"#9CA3AF",fontSize:14}}>No hay responsables en este filtro</div>}
+      </div>
+    </div>
+  );
+}
+
+// ── Vista Holding ──
+function VistaHolding({holdingId,pendientes,onEdit,onDelete,onToggle,onAdd}){
+  const h=HOLDINGS[holdingId];
+  const [empFiltro,setEmpFiltro]=useState("todas");
+  const [estFiltro,setEstFiltro]=useState("todos");
+  const lista=pendientes.filter(p=>{
+    if(empFiltro!=="todas"&&p.empresa!==empFiltro) return false;
+    if(estFiltro!=="todos"&&p.estado!==estFiltro) return false;
+    return true;
+  });
+  const stats={total:pendientes.length,alta:pendientes.filter(p=>p.prioridad==="alta"&&p.estado!=="completado").length,bloq:pendientes.filter(p=>p.estado==="bloqueado").length,done:pendientes.filter(p=>p.estado==="completado").length};
+  const Chip=({v,actual,onSet,label})=>(<button onClick={()=>onSet(v)} style={{padding:"4px 10px",borderRadius:20,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,background:actual===v?h.color:"#F3F4F6",color:actual===v?"#fff":"#6B7280"}}>{label}</button>);
+  return(
+    <div>
+      <div style={{background:`linear-gradient(135deg,${h.color} 0%,${h.accent} 100%)`,borderRadius:14,padding:"18px 22px",marginBottom:16,color:"#fff"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:12}}>
+          <div><div style={{fontSize:20,fontWeight:800}}>{h.nombre}</div><div style={{fontSize:12,opacity:.8,marginTop:2}}>{h.descripcion}</div></div>
+          <div style={{display:"flex",gap:18}}>
+            {[["Total",stats.total,"#fff"],["Alta",stats.alta,"#FCD34D"],["Bloqueados",stats.bloq,"#FCA5A5"],["Completados",stats.done,"#6EE7B7"]].map(([l,v,c])=>(
+              <div key={l} style={{textAlign:"center"}}><div style={{fontSize:22,fontWeight:800,color:c,lineHeight:1}}>{v}</div><div style={{fontSize:10,opacity:.75,marginTop:2}}>{l}</div></div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:12}}>
+        <Chip v="todas" actual={empFiltro} onSet={setEmpFiltro} label="Todas"/>
+        {h.empresas.map(e=><Chip key={e.id} v={e.id} actual={empFiltro} onSet={setEmpFiltro} label={`${e.icono} ${e.nombre}`}/>)}
+        <div style={{marginLeft:"auto",display:"flex",gap:4,flexWrap:"wrap"}}>
+          <Chip v="todos" actual={estFiltro} onSet={setEstFiltro} label="Todos"/>
+          {Object.entries(ESTADOS).map(([k,v])=><Chip key={k} v={k} actual={estFiltro} onSet={setEstFiltro} label={v.label}/>)}
+        </div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {lista.length===0?<div style={{textAlign:"center",padding:"36px 0",color:"#9CA3AF",fontSize:14}}>Sin pendientes en este filtro</div>
+          :lista.map(p=><Tarjeta key={p.id} p={p} onEdit={onEdit} onDelete={onDelete} onToggle={onToggle}/>)}
+      </div>
+      <button onClick={()=>onAdd(holdingId)} style={{marginTop:12,width:"100%",padding:11,border:`2px dashed ${h.color}60`,borderRadius:10,background:"transparent",color:h.color,cursor:"pointer",fontSize:13,fontWeight:700}}>
+        + Agregar pendiente en {h.nombre}
+      </button>
+    </div>
+  );
+}
+
+// ── Resumen ──
+function Resumen({pendientes,setVista}){
+  const total=pendientes.length;
+  const done=pendientes.filter(p=>p.estado==="completado").length;
+  const pct=total>0?Math.round(done/total*100):0;
+  return(
+    <div>
+      <div style={{background:"linear-gradient(135deg,#0F2027 0%,#1C3A5E 100%)",borderRadius:14,padding:"20px 24px",marginBottom:18,color:"#fff"}}>
+        <div style={{fontSize:11,letterSpacing:2,textTransform:"uppercase",opacity:.5,marginBottom:10}}>Zirdok Holdings — Vista Presidencia</div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(85px,1fr))",gap:16,marginBottom:16}}>
+          {[["Total",total,"#fff"],["Alta prioridad",pendientes.filter(p=>p.prioridad==="alta"&&p.estado!=="completado").length,"#FCD34D"],["Vencidos",pendientes.filter(p=>isVencido(p.fecha,p.estado)).length,"#FCA5A5"],["Bloqueados",pendientes.filter(p=>p.estado==="bloqueado").length,"#F9A8D4"],["En progreso",pendientes.filter(p=>p.estado==="progreso").length,"#93C5FD"],["Completados",done,"#6EE7B7"]].map(([l,v,c])=>(
+            <div key={l} style={{textAlign:"center"}}><div style={{fontSize:26,fontWeight:800,color:c,lineHeight:1}}>{v}</div><div style={{fontSize:10,opacity:.65,marginTop:4}}>{l}</div></div>
+          ))}
+        </div>
+        <div>
+          <div style={{display:"flex",justifyContent:"space-between",fontSize:11,opacity:.6,marginBottom:5}}><span>Avance global</span><span>{pct}%</span></div>
+          <div style={{background:"rgba(255,255,255,0.15)",borderRadius:8,height:7}}>
+            <div style={{width:`${pct}%`,background:"linear-gradient(90deg,#10B981,#6EE7B7)",borderRadius:8,height:"100%"}}/>
+          </div>
+        </div>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))",gap:12}}>
+        {Object.values(HOLDINGS).map(h=>{
+          const ps=pendientes.filter(p=>p.holding===h.id);
+          const abiertos=ps.filter(p=>p.estado!=="completado");
+          const alta=abiertos.filter(p=>p.prioridad==="alta");
+          const bloq=abiertos.filter(p=>p.estado==="bloqueado");
+          return(
+            <div key={h.id} onClick={()=>setVista(h.id)} style={{background:"#fff",border:"1.5px solid #E5E7EB",borderTop:`4px solid ${h.color}`,borderRadius:12,padding:"16px 18px",cursor:"pointer"}}>
+              <div style={{fontSize:16,fontWeight:800,color:h.color,marginBottom:2}}>{h.nombre}</div>
+              <div style={{fontSize:12,color:"#9CA3AF",marginBottom:12}}>{h.descripcion}</div>
+              <div style={{display:"flex",gap:14,marginBottom:12}}>
+                <div><div style={{fontSize:22,fontWeight:800,color:"#111"}}>{abiertos.length}</div><div style={{fontSize:10,color:"#9CA3AF"}}>Abiertos</div></div>
+                {alta.length>0&&<div><div style={{fontSize:22,fontWeight:800,color:"#D97706"}}>{alta.length}</div><div style={{fontSize:10,color:"#9CA3AF"}}>Alta prior.</div></div>}
+                {bloq.length>0&&<div><div style={{fontSize:22,fontWeight:800,color:"#DC2626"}}>{bloq.length}</div><div style={{fontSize:10,color:"#9CA3AF"}}>Bloqueados</div></div>}
+              </div>
+              {alta.slice(0,3).map(p=>(
+                <div key={p.id} style={{display:"flex",alignItems:"center",gap:7,fontSize:12,marginBottom:4}}>
+                  <span style={{width:6,height:6,borderRadius:"50%",background:ESTADOS[p.estado].dot,flexShrink:0}}/>
+                  <span style={{color:"#374151",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.titulo}</span>
+                </div>
+              ))}
+              <div style={{marginTop:10,fontSize:12,color:h.accent,fontWeight:700}}>Ver detalle →</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── App ──
+function App(){
+  const [pendientes,setPendientes]=useState(DATOS_INICIALES);
+  const [responsables,setResponsables]=useState(RESPONSABLES_INICIALES);
+  const [vista,setVista]=useState("resumen");
+  const [modalPend,setModalPend]=useState(false);
+  const [modalResp,setModalResp]=useState(false);
+  const [editandoPend,setEditandoPend]=useState(null);
+  const [editandoResp,setEditandoResp]=useState(null);
+  const [holdingNuevo,setHoldingNuevo]=useState("batia");
+  const [busqueda,setBusqueda]=useState("");
+  const nextPId=useRef(200);
+  const nextRId=useRef(50);
+
+  const abrirNuevoPend=hId=>{setHoldingNuevo(hId||"batia");setEditandoPend(null);setModalPend(true);};
+  const abrirEditarPend=p=>{setEditandoPend({...p});setModalPend(true);};
+  const guardarPend=form=>{
+    if(form.id) setPendientes(ps=>ps.map(p=>p.id===form.id?{...form}:p));
+    else setPendientes(ps=>[...ps,{...form,id:nextPId.current++}]);
+    setModalPend(false);setEditandoPend(null);
+  };
+  const eliminarPend=id=>setPendientes(ps=>ps.filter(p=>p.id!==id));
+  const togglePend=p=>{const n=p.estado==="completado"?"pendiente":"completado";setPendientes(ps=>ps.map(x=>x.id===p.id?{...x,estado:n}:x));};
+
+  const abrirNuevoResp=()=>{setEditandoResp(null);setModalResp(true);};
+  const abrirEditarResp=r=>{setEditandoResp({...r});setModalResp(true);};
+  const guardarResp=form=>{
+    if(form.id) setResponsables(rs=>rs.map(r=>r.id===form.id?{...form}:r));
+    else setResponsables(rs=>[...rs,{...form,id:`r${nextRId.current++}`}]);
+    setModalResp(false);setEditandoResp(null);
+  };
+  const eliminarResp=id=>{if(window.confirm("¿Eliminar este responsable?"))setResponsables(rs=>rs.filter(r=>r.id!==id));};
+
+  const buscados=busqueda.trim()?pendientes.filter(p=>p.titulo.toLowerCase().includes(busqueda.toLowerCase())||(p.responsable||"").toLowerCase().includes(busqueda.toLowerCase())):[];
+  const inicialPend=editandoPend||{holding:holdingNuevo,empresa:HOLDINGS[holdingNuevo].empresas[0].id};
+  const navItems=[{id:"resumen",label:"📊 Resumen"},{id:"batia",label:"🏢 Grupo Batia"},{id:"servicia",label:"⚙️ Servicia"},{id:"altavia",label:"🔀 Altavia"},{id:"responsables",label:"👥 Responsables"}];
+
+  return(
+    <div style={{minHeight:"100vh",background:"#F3F4F6",fontFamily:"system-ui,-apple-system,sans-serif"}}>
+      <div style={{background:"#0F2027",padding:"0 18px",position:"sticky",top:0,zIndex:100}}>
+        <div style={{maxWidth:980,margin:"0 auto",display:"flex",alignItems:"center",gap:12,height:52}}>
+          <div style={{color:"#fff",fontWeight:800,fontSize:15,flexShrink:0}}>ZH<span style={{color:"#3B82F6"}}>.</span></div>
+          <div style={{display:"flex",gap:2,flex:1,overflowX:"auto"}}>
+            {navItems.map(n=>(
+              <button key={n.id} onClick={()=>{setVista(n.id);setBusqueda("");}} style={{padding:"5px 12px",borderRadius:7,border:"none",cursor:"pointer",fontSize:12,fontWeight:600,whiteSpace:"nowrap",background:vista===n.id?"rgba(59,130,246,0.25)":"transparent",color:vista===n.id?"#93C5FD":"rgba(255,255,255,0.5)"}}>
+                {n.label}
+              </button>
+            ))}
+          </div>
+          <input value={busqueda} onChange={e=>setBusqueda(e.target.value)} placeholder="Buscar..." style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.15)",borderRadius:7,padding:"5px 10px",color:"#fff",fontSize:12,width:120,outline:"none"}}/>
+          <button onClick={()=>abrirNuevoPend(vista!=="resumen"&&vista!=="responsables"?vista:"batia")} style={{padding:"6px 14px",borderRadius:7,border:"none",background:"#3B82F6",color:"#fff",cursor:"pointer",fontSize:12,fontWeight:700,flexShrink:0}}>
+            + Pendiente
+          </button>
+        </div>
+      </div>
+      <div style={{maxWidth:980,margin:"0 auto",padding:"18px 14px"}}>
+        {busqueda.trim()?(
+          <div>
+            <div style={{fontSize:13,color:"#6B7280",marginBottom:10}}>{buscados.length} resultados para "{busqueda}"</div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              {buscados.map(p=>{
+                const empNombre=HOLDINGS[p.holding]?.empresas.find(e=>e.id===p.empresa)?.nombre||p.empresa;
+                return(<div key={p.id}><div style={{fontSize:10,color:"#9CA3AF",textTransform:"uppercase",letterSpacing:1,marginBottom:3}}>{HOLDINGS[p.holding]?.nombre} › {empNombre}</div><Tarjeta p={p} onEdit={abrirEditarPend} onDelete={eliminarPend} onToggle={togglePend}/></div>);
+              })}
+            </div>
+          </div>
+        ):vista==="resumen"?<Resumen pendientes={pendientes} setVista={setVista}/>
+        :vista==="responsables"?<ModuloResponsables responsables={responsables} pendientes={pendientes} onAddResp={abrirNuevoResp} onEditResp={abrirEditarResp} onDeleteResp={eliminarResp} onEditPendiente={abrirEditarPend} onDeletePendiente={eliminarPend} onTogglePendiente={togglePend}/>
+        :<VistaHolding holdingId={vista} pendientes={pendientes.filter(p=>p.holding===vista)} responsables={responsables} onEdit={abrirEditarPend} onDelete={eliminarPend} onToggle={togglePend} onAdd={abrirNuevoPend}/>}
+      </div>
+      <Modal open={modalPend} onClose={()=>{setModalPend(false);setEditandoPend(null);}}>
+        <FormPendiente inicial={inicialPend} responsables={responsables} onSave={guardarPend} onCancel={()=>{setModalPend(false);setEditandoPend(null);}}/>
+      </Modal>
+      <Modal open={modalResp} onClose={()=>{setModalResp(false);setEditandoResp(null);}}>
+        <FormResponsable inicial={editandoResp} onSave={guardarResp} onCancel={()=>{setModalResp(false);setEditandoResp(null);}}/>
+      </Modal>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
